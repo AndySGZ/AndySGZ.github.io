@@ -15,6 +15,14 @@
            caption: { zh: '图注', en: 'Caption' }   // 可选
          }
        ],
+       videos: [                     // 可选，字段跟 images 一样，另外多一个 poster
+         {
+           src: 'assets/updates/xxx.mp4',   // 竖拍/横拍都行，页面按原始比例放
+           poster: 'assets/updates/xxx-poster.webp',  // 可选，点播放之前看到的那一帧
+           alt: '视频说明（读屏用）',
+           caption: { zh: '图注', en: 'Caption' }     // 可选
+         }
+       ],
        link: { href: 'games.html', label: { zh: '去游戏厅', en: 'To the game room' } }  // 可选
      }
 
@@ -25,6 +33,48 @@
    图片放在 Jary/assets/updates/，详见那个目录里的 README。
    ========================================================================== */
 export const UPDATES = [
+  {
+    date: '2026-11-22',
+    kind: { zh: '观测记录', en: 'Field note' },
+    title: { zh: '大提琴的新玩法五连发', en: 'Five new ways to abuse a cello' },
+    text: {
+      zh: '排练厅里连拍的五段，带声音，点开就能听，音量自己调。',
+      en: 'Five clips straight from the rehearsal hall — with sound. Press play and set the volume '
+        + 'however you like.'
+    },
+    videos: [
+      {
+        src: 'assets/updates/2026-11-22-jary-cello-1.mp4',
+        poster: 'assets/updates/2026-11-22-jary-cello-1-poster.webp',
+        alt: '排练厅里：JARY 抱着大提琴把它端起来，琴身侧对着镜头，他跟着挪了两步',
+        caption: { zh: '把琴端起来', en: 'Hoisting the cello' }
+      },
+      {
+        src: 'assets/updates/2026-11-22-jary-cello-2.mp4',
+        poster: 'assets/updates/2026-11-22-jary-cello-2-poster.webp',
+        alt: '排练厅里：JARY 把大提琴扛在肩上走来走去，琴头翘在脑袋旁边，他边走边笑',
+        caption: { zh: '扛在肩上走来走去', en: 'Shouldered, strolling about' }
+      },
+      {
+        src: 'assets/updates/2026-11-22-jary-cello-3.mp4',
+        poster: 'assets/updates/2026-11-22-jary-cello-3-poster.webp',
+        alt: '排练厅里：JARY 握着大提琴的琴颈来回大幅度抡动，琴身几乎横过来，动作像在耍兵器',
+        caption: { zh: '抡起来了', en: 'Swinging it about' }
+      },
+      {
+        src: 'assets/updates/2026-11-22-jary-cello-4.mp4',
+        poster: 'assets/updates/2026-11-22-jary-cello-4-poster.webp',
+        alt: '排练厅里：JARY 一次次把大提琴举过头顶再放下来，反复好几轮，脚下跟着小碎步挪',
+        caption: { zh: '举过头顶', en: 'Over the head' }
+      },
+      {
+        src: 'assets/updates/2026-11-22-jary-cello-5.mp4',
+        poster: 'assets/updates/2026-11-22-jary-cello-5-poster.webp',
+        alt: '排练厅里：JARY 把大提琴竖着抱在身前，琴身挡在胸前，他对着镜头站定摆姿势',
+        caption: { zh: '竖着抱一会儿', en: 'Held upright for a while' }
+      }
+    ]
+  },
   {
     date: '2026-11-16',
     kind: { zh: '观测记录', en: 'Field note' },

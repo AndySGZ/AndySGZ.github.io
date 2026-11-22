@@ -70,6 +70,36 @@ function imageFigure(image) {
   return figure;
 }
 
+function videoFigure(video) {
+  const figure = document.createElement('figure');
+  figure.className = 'update__figure';
+
+  const player = document.createElement('video');
+  player.src = video.src;
+  /* poster 是没点播放之前先看到的那一帧，省得格子里空一块黑的 */
+  if (video.poster) player.poster = video.poster;
+  /* 带原生控件：播放/暂停、进度、以及音量滑杆（desktop 上悬停音量键就能拖） */
+  player.controls = true;
+  player.playsInline = true;
+  /* 只预取元数据，五条视频不会一进页面就把流量吃光 */
+  player.preload = 'metadata';
+  /* 视频没有 alt，读屏靠这段说明；也顺手当「浏览器放不了 mp4」时的兜底文字 */
+  const description = video.alt || '';
+  player.setAttribute('aria-label', description);
+  player.textContent = description;
+  player.addEventListener('error', () => {
+    figure.classList.add('update__figure--broken');
+    console.warn('[updates] 视频加载失败：' + video.src);
+  });
+  figure.appendChild(player);
+
+  if (video.caption) {
+    figure.appendChild(bilingual('figcaption', null, video.caption));
+  }
+
+  return figure;
+}
+
 function updateNode(entry) {
   const article = document.createElement('article');
   article.className = 'update';
@@ -106,6 +136,16 @@ function updateNode(entry) {
     gallery.className = 'update__images'
       + (images.length > 1 ? ' update__images--row' : ' update__images--single');
     images.forEach((image) => gallery.appendChild(imageFigure(image)));
+    body.appendChild(gallery);
+  }
+
+  /* 视频跟图同一套排法，只是标签换成 <video controls> */
+  const videos = Array.isArray(entry.videos) ? entry.videos.filter((item) => item && item.src) : [];
+  if (videos.length) {
+    const gallery = document.createElement('div');
+    gallery.className = 'update__videos'
+      + (videos.length > 1 ? ' update__videos--row' : ' update__videos--single');
+    videos.forEach((video) => gallery.appendChild(videoFigure(video)));
     body.appendChild(gallery);
   }
 

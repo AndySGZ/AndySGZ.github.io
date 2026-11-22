@@ -776,8 +776,10 @@ html[data-language='en'] [data-lang='en'] {
   line-height: 1.7;
 }
 
-/* 配图：一张铺满，两张以上并排，窄到放不下就自动落回一张一行 */
-.update__images {
+/* 配图：一张铺满，两张以上并排，窄到放不下就自动落回一张一行。
+   视频（update__videos）跟图共用同一套排法，只是格子里的元素换成 <video>。 */
+.update__images,
+.update__videos {
   display: grid;
   gap: 20px;
   margin: 22px 0 6px;
@@ -785,17 +787,20 @@ html[data-language='en'] [data-lang='en'] {
 
 /* 单独一张不再铺满：靠左，宽度是整行的二分之一，高度按原比例跟着缩。
    图注也跟着放到半幅里，不会甩到右边去。 */
-.update__images--single {
+.update__images--single,
+.update__videos--single {
   grid-template-columns: minmax(0, 1fr);
   justify-content: start;
 }
 
-.update__images--single .update__figure {
+.update__images--single .update__figure,
+.update__videos--single .update__figure {
   width: 50%;
   max-width: 100%;
 }
 
-.update__images--row {
+.update__images--row,
+.update__videos--row {
   grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
 }
 
@@ -805,21 +810,30 @@ html[data-language='en'] [data-lang='en'] {
 
 /* 并排时每格都会被拉到整行最高，竖图横图混在一起图注就参差不齐。
    把图注压到格子底部，一排的图注就落在同一条线上。 */
-.update__images--row .update__figure {
+.update__images--row .update__figure,
+.update__videos--row .update__figure {
   display: flex;
   flex-direction: column;
 }
 
-.update__images--row .update__figure figcaption {
+.update__images--row .update__figure figcaption,
+.update__videos--row .update__figure figcaption {
   margin-top: auto;
 }
 
-.update__figure img {
+.update__figure img,
+.update__figure video {
   display: block;
   width: 100%;
   height: auto;
   border: 1px solid var(--line-dark);
   background: var(--wash);
+}
+
+/* 竖拍的视频在并排格子里很高，给它一个上限，免得一屏全被它占掉 */
+.update__figure video {
+  max-height: 62vh;
+  object-fit: contain;
 }
 
 /* 图挂了就留一个安静的空框，别在页面上挂个裂图图标 */
@@ -886,7 +900,8 @@ html[data-language='en'] [data-lang='en'] {
   }
 
   /* 手机上半幅太窄了（一张竖图只有一百多 px），单独一张恢复铺满 */
-  .update__images--single .update__figure {
+  .update__images--single .update__figure,
+  .update__videos--single .update__figure {
     width: 100%;
   }
 

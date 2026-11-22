@@ -4,6 +4,22 @@ import test from 'node:test';
 
 const projectRoot = new URL('../', import.meta.url);
 
+/* 把 CSS 展开成「选择器 → 声明块」的表。一条规则可以并集写多个选择器
+   （.a, .b { ... }），并集里的每个选择器都拿到同一份声明，断言就不用去猜
+   作者是不是写在一起。传进来的片段要先掐掉 @media 之外的部分。 */
+function cssRules(source) {
+  const rules = new Map();
+  const withoutComments = source.replace(/\/\*[\s\S]*?\*\//g, '');
+  for (const match of withoutComments.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    for (const selector of match[1].split(',')) {
+      const key = selector.trim();
+      if (!key) continue;
+      rules.set(key, (rules.get(key) || '') + match[2]);
+    }
+  }
+  return rules;
+}
+
 test('Jary route exposes the complete bilingual journal identity', async () => {
   const html = await readFile(new URL('Jary/index.html', projectRoot), 'utf8');
 
@@ -237,12 +253,21 @@ test('动态的数据形状齐全，页面才敢直接照着渲染', async () =>
   for (const entry of UPDATES) {
     assert.match(entry.date, /^\d{4}-\d{2}-\d{2}$/, `日期要写 YYYY-MM-DD：${entry.date}`);
     assert.ok(entry.title, `${entry.date} 那条缺标题`);
-    /* 只有一句话配几张照片也是一条动态，所以正文和图片有一样就行 */
-    assert.ok(entry.text || (entry.images || []).length, `${entry.date} 那条既没正文也没图`);
+    /* 只有一句话配几张照片、或者一条视频也是一条动态，所以正文/图/视频有一样就行 */
+    assert.ok(
+      entry.text || (entry.images || []).length || (entry.videos || []).length,
+      `${entry.date} 那条既没正文也没图没视频`
+    );
 
     for (const image of entry.images || []) {
       // alt 是给读屏和加载失败时看的，不能省
       assert.ok(image.alt, `${image.src} 缺 alt`);
+    }
+
+    for (const video of entry.videos || []) {
+      assert.match(video.src, /\.(mp4|webm)$/i, `${video.src} 应该是能直接播的视频文件`);
+      // <video> 没有 alt 属性，读屏靠 aria-label，不能省
+      assert.ok(video.alt, `${video.src} 缺 alt`);
     }
   }
 });
@@ -262,6 +287,9 @@ test('期刊自己发的动态是中英各一份，不是靠中文兜底', async
     if (entry.link) assert.ok(both(entry.link.label), `${entry.date} 的链接文案缺中英之一`);
     for (const image of entry.images || []) {
       if (image.caption) assert.ok(both(image.caption), `${image.src} 的图注缺中英之一`);
+    }
+    for (const video of entry.videos || []) {
+      if (video.caption) assert.ok(both(video.caption), `${video.src} 的图注缺中英之一`);
     }
   }
 });
@@ -298,17 +326,45 @@ test('动态正文按空行分段，中英各切各的，不会印出 [object Ob
 test('单独一张配图靠左、半幅；多图仍是并排', async () => {
   const script = await readFile(new URL('Jary/updates.js', projectRoot), 'utf8');
   const css = await readFile(new URL('Jary/styles.css', projectRoot), 'utf8');
+  /* 只截「动态栏目」这一段到它的窄屏规则为止，别把别处的同名声明混进来 */
+  const start = css.indexOf('.update__images');
+  const media = css.indexOf('@media (max-width: 640px)', start);
+  const rules = cssRules(css.slice(start, media));
 
   /* 渲染层：单图走 --single，多图走 --row，两个变体都得挂上 */
   assert.match(script, /update__images--single/);
   assert.match(script, /update__images--row/);
 
   /* 版式：单图靠左、宽度是一半；图片本身仍是撑满它那个 figure */
-  assert.match(css, /\.update__images--single\s*\{[^}]*justify-content:\s*start/);
-  assert.match(css, /\.update__images--single\s+\.update__figure\s*\{[^}]*width:\s*50%/);
-  assert.match(css, /\.update__figure\s+img\s*\{[^}]*width:\s*100%/);
+  assert.match(rules.get('.update__images--single') || '', /justify-content:\s*start/);
+  assert.match(rules.get('.update__images--single .update__figure') || '', /width:\s*50%/);
+  assert.match(rules.get('.update__figure img') || '', /width:\s*100%/);
 
   /* 窄屏单独一张恢复铺满，否则半幅在手机上只剩一百多 px */
-  const narrow = css.slice(css.indexOf('@media (max-width: 640px)'));
-  assert.match(narrow, /\.update__images--single\s+\.update__figure\s*\{[^}]*width:\s*100%/);
+  const narrow = cssRules(css.slice(media, css.indexOf('@media (prefers-reduced-motion')));
+  assert.match(narrow.get('.update__images--single .update__figure') || '', /width:\s*100%/);
+});
+
+test('动态里的视频用 <video controls>，带 poster、能调音量', async () => {
+  const script = await readFile(new URL('Jary/updates.js', projectRoot), 'utf8');
+  const css = await readFile(new URL('Jary/styles.css', projectRoot), 'utf8');
+  const start = css.indexOf('.update__images');
+  const media = css.indexOf('@media (max-width: 640px)', start);
+  const rules = cssRules(css.slice(start, media));
+
+  /* 渲染层：原生控件（含音量滑杆）、内联播放、只预取元数据、poster 和 aria-label 都要挂 */
+  assert.match(script, /player\.controls = true/);
+  assert.match(script, /player\.playsInline = true/);
+  assert.match(script, /player\.preload = 'metadata'/);
+  assert.match(script, /player\.poster = video\.poster/);
+  assert.match(script, /setAttribute\('aria-label', description\)/);
+  assert.match(script, /update__videos--single/);
+  assert.match(script, /update__videos--row/);
+
+  /* 版式：视频跟图共用同一套排法，元素也跟 img 一样铺满格子 */
+  assert.match(rules.get('.update__videos') || '', /display:\s*grid/);
+  assert.match(rules.get('.update__videos--single .update__figure') || '', /width:\s*50%/);
+  assert.match(rules.get('.update__figure video') || '', /width:\s*100%/);
+  // 竖拍视频别在并排格子里高到占满一屏
+  assert.match(rules.get('.update__figure video') || '', /max-height/);
 });
