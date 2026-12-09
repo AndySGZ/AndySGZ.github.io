@@ -235,5 +235,32 @@ export const UPDATES = [
         caption: { zh: '东京陷落，Jary 神了', en: 'Tokyo has fallen — Jary is a legend' }
       }
     ]
+  },
+  {
+    date: '2026-12-09',
+    kind: { zh: '观测记录', en: 'Field note' },
+    title: {
+      zh: '大艺展后台：Jary 换了发型',
+      en: 'Backstage at the art exhibition: Jary’s new hairstyle'
+    },
+    text: {
+      zh: '大艺展后台。黑西装、白衬衫、黑领带，一样不少。听见有人喊他，他回过头，'
+        + '笑得跟平时没什么两样。\n\n'
+        + '身后有人低头看手机，有人抬手弄头发。上场前的那几分钟，大概都是这样。',
+      en: 'Backstage at the National College Student Art Exhibition: black suit, white shirt, '
+        + 'black tie, all in order. Someone calls his name, he turns around, and the smile is '
+        + 'the same as always.\n\n'
+        + 'Behind him someone is checking a phone, someone else is fixing their hair. '
+        + 'The last few minutes before going on probably always look like this.'
+    },
+    images: [
+      {
+        src: 'assets/updates/2026-12-09-art-exhibition.webp',
+        alt: '大艺展后台：JARY 穿黑色西装、白衬衫，系黑领带，坐在椅子上回头冲镜头笑；'
+          + '身后站着两位穿黑西装的男生，其中一位拿着手机，右侧一位穿浅黄色衣裙的女生'
+          + '正抬手整理头发，画面前景是一块反光的台面',
+        caption: { zh: '上场前', en: 'Before going on' }
+      }
+    ]
   }
 ];
