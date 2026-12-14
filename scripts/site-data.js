@@ -155,7 +155,6 @@ window.SITE_DATA = {
         stage: '在练',
         items: [
           { title: 'K.216·G大调第三小提琴协奏曲', composer: '莫扎特', image: '' },
-          { title: 'Op.1 No.13·随想曲', composer: '帕格尼尼', image: '' },
           { title: 'BWV1001·Adagio 柔板', composer: 'J.S.巴赫',
             note: '对我而言问题首先在于节奏，然后是和弦，最后才是音乐性',
             image: 'assets/practice/bwv1001adagio.webp',
@@ -176,6 +175,7 @@ window.SITE_DATA = {
       {
         stage: '已练',
         items: [
+          { title: 'Op.1 No.13·随想曲', composer: '帕格尼尼', image: '' },
           { title: 'Op.1 No.20·随想曲', composer: '帕格尼尼', image: '' },
           { title: 'Op.47·D小调小提琴协奏曲·第二乐章', composer: '西贝柳斯',
             note: '如何演绎其冷峻的悲痛和深沉的内省？',
